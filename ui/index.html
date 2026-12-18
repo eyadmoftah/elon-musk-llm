@@ -1,0 +1,658 @@
+<!--
+  Talk Like Elon — Web Interface
+
+  How to run:
+    Option 1 (simplest): Double-click ui/index.html to open it in your browser.
+    Option 2 (local server): Run from the repository root:
+        python -m http.server 3000 --directory ui
+      Then open http://localhost:3000 in your browser.
+
+  Configuration:
+    Set API_URL below (inside <script>) to your public GitHub Codespaces URL
+    for port 8000 (make sure port 8000 visibility is set to Public in Codespaces).
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talk Like Elon</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131823;
+      --panel-alt: #1a2130;
+      --border: #263044;
+      --text: #e8edf5;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --err-bg: #2a1216;
+      --err-border: #7f1d1d;
+      --err-text: #fecaca;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #162038 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.85rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-pill.ok .status-dot {
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+    }
+
+    .status-pill.ok {
+      color: var(--text);
+    }
+
+    .status-pill.error .status-dot {
+      background: #ef4444;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      padding: 0.8rem 0.9rem;
+      font: inherit;
+      font-size: 0.98rem;
+    }
+
+    textarea:focus,
+    input[type="number"]:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .char-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .suggestions {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+
+    .control-header label {
+      margin: 0;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    input[type="number"] {
+      width: 76px;
+      padding: 0.25rem 0.45rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.85rem;
+      text-align: right;
+    }
+
+    .seed-input {
+      width: 100% !important;
+      text-align: left !important;
+      padding: 0.4rem 0.6rem !important;
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .shortcut {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: var(--accent);
+      color: #06131f;
+      border: none;
+      border-radius: 10px;
+      padding: 0.68rem 1.35rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(6, 19, 31, 0.3);
+      border-top-color: #06131f;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 1.25rem;
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+      font-size: 0.92rem;
+    }
+
+    .error-box strong {
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .answer-card {
+      display: none;
+      margin-top: 1.25rem;
+    }
+
+    .answer-question {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .answer-text {
+      white-space: pre-wrap;
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .badges {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .badge {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .badge strong {
+      color: var(--text);
+    }
+
+    footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .endpoint-note {
+      margin-top: 0.3rem;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Talk Like Elon</h1>
+        <p class="subtitle">Ask a question to the fine-tuned Qwen3-4B (Q4_K_M GGUF) model running on Codespaces CPU.</p>
+      </div>
+      <div id="statusPill" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="statusText">Checking API…</span>
+      </div>
+    </header>
+
+    <form id="chatForm" class="card" novalidate>
+      <label for="question">Your question</label>
+      <textarea
+        id="question"
+        maxlength="2000"
+        placeholder="What do you think about Mars?"
+        required
+      ></textarea>
+
+      <div class="meta-row">
+        <div class="suggestions">
+          <button type="button" class="chip" data-q="What do you think about Mars?">Mars</button>
+          <button type="button" class="chip" data-q="Why is it hard to make rockets cheap and reusable?">Rockets</button>
+          <button type="button" class="chip" data-q="What is one thing a small team can do better than a large company?">Small teams</button>
+        </div>
+        <span id="charCount" class="char-count">0 / 2000</span>
+      </div>
+
+      <div class="controls">
+        <div>
+          <div class="control-header">
+            <label for="maxTokensRange">max_new_tokens</label>
+            <input id="maxTokensNum" type="number" min="1" max="512" step="1" value="128" />
+          </div>
+          <input id="maxTokensRange" type="range" min="1" max="512" step="1" value="128" />
+          <div class="hint">1–512 tokens (higher takes longer on CPU)</div>
+        </div>
+
+        <div>
+          <div class="control-header">
+            <label for="tempRange">temperature</label>
+            <input id="tempNum" type="number" min="0" max="1.5" step="0.05" value="0.7" />
+          </div>
+          <input id="tempRange" type="range" min="0" max="1.5" step="0.05" value="0.7" />
+          <div class="hint">0.0 = deterministic, 1.5 = more creative</div>
+        </div>
+
+        <div>
+          <div class="control-header">
+            <label for="seedInput">seed (optional)</label>
+          </div>
+          <input id="seedInput" class="seed-input" type="number" step="1" placeholder="e.g. 42" />
+          <div class="hint">Leave blank for random sampling</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <span class="shortcut">Each question is answered independently (no chat history). Press Ctrl+Enter to send.</span>
+        <button id="submitBtn" class="btn" type="submit">Ask Elon</button>
+      </div>
+    </form>
+
+    <div id="errorBox" class="error-box" role="alert">
+      <strong id="errorTitle">Error</strong>
+      <span id="errorMessage"></span>
+    </div>
+
+    <section id="answerCard" class="card answer-card" aria-live="polite">
+      <div id="answerQuestion" class="answer-question"></div>
+      <p id="answerText" class="answer-text"></p>
+      <div id="answerBadges" class="badges"></div>
+    </section>
+
+    <footer>
+      <div>AI-generated answers in the style of Elon Musk — not real statements or quotes.</div>
+      <div id="endpointNote" class="endpoint-note"></div>
+    </footer>
+  </div>
+
+  <script>
+    // Single setting for your FastAPI backend URL (no trailing slash).
+    // Change this to your active public GitHub Codespaces URL for port 8000.
+    const API_URL = "https://fluffy-space-disco-q75pgqqx59x9c47-8000.app.github.dev";
+    const REQUEST_TIMEOUT_MS = 180000;
+
+    const baseUrl = API_URL.replace(/\/+$/, "");
+
+    const statusPill = document.getElementById("statusPill");
+    const statusText = document.getElementById("statusText");
+    const chatForm = document.getElementById("chatForm");
+    const questionEl = document.getElementById("question");
+    const charCount = document.getElementById("charCount");
+    const maxTokensRange = document.getElementById("maxTokensRange");
+    const maxTokensNum = document.getElementById("maxTokensNum");
+    const tempRange = document.getElementById("tempRange");
+    const tempNum = document.getElementById("tempNum");
+    const seedInput = document.getElementById("seedInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const errorBox = document.getElementById("errorBox");
+    const errorTitle = document.getElementById("errorTitle");
+    const errorMessage = document.getElementById("errorMessage");
+    const answerCard = document.getElementById("answerCard");
+    const answerQuestion = document.getElementById("answerQuestion");
+    const answerText = document.getElementById("answerText");
+    const answerBadges = document.getElementById("answerBadges");
+    const endpointNote = document.getElementById("endpointNote");
+
+    endpointNote.textContent = `API: ${baseUrl}`;
+
+    function syncPair(rangeEl, numEl) {
+      rangeEl.addEventListener("input", () => {
+        numEl.value = rangeEl.value;
+      });
+      numEl.addEventListener("input", () => {
+        const val = Number(numEl.value);
+        if (!Number.isNaN(val)) {
+          const min = Number(rangeEl.min);
+          const max = Number(rangeEl.max);
+          rangeEl.value = Math.min(max, Math.max(min, val));
+        }
+      });
+    }
+
+    syncPair(maxTokensRange, maxTokensNum);
+    syncPair(tempRange, tempNum);
+
+    function updateCharCount() {
+      charCount.textContent = `${questionEl.value.length} / 2000`;
+    }
+    questionEl.addEventListener("input", updateCharCount);
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        questionEl.value = chip.dataset.q;
+        updateCharCount();
+        questionEl.focus();
+      });
+    });
+
+    questionEl.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    function showError(title, message) {
+      errorTitle.textContent = title;
+      errorMessage.textContent = message;
+      errorBox.style.display = "block";
+    }
+
+    function hideError() {
+      errorBox.style.display = "none";
+    }
+
+    function setLoading(isLoading, elapsedSec = 0) {
+      submitBtn.disabled = isLoading;
+      if (isLoading) {
+        submitBtn.innerHTML = `<span class="spinner"></span><span>Generating… ${elapsedSec}s</span>`;
+      } else {
+        submitBtn.textContent = "Ask Elon";
+      }
+    }
+
+    function addBadge(label, value) {
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = `${label}: `;
+      const strong = document.createElement("strong");
+      strong.textContent = value;
+      badge.appendChild(strong);
+      answerBadges.appendChild(badge);
+    }
+
+    function formatApiError(status, payload) {
+      if (payload && Array.isArray(payload.detail)) {
+        const items = payload.detail.map((item) => {
+          const field = Array.isArray(item.loc) ? item.loc.slice(1).join(".") : "input";
+          return `${field}: ${item.msg}`;
+        });
+        return items.join(" | ");
+      }
+      if (payload && typeof payload.detail === "string") {
+        return payload.detail;
+      }
+      return `Server returned HTTP ${status}.`;
+    }
+
+    async function checkHealth() {
+      try {
+        const resp = await fetch(`${baseUrl}/health`, { method: "GET" });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+        const data = await resp.json();
+        statusPill.className = "status-pill ok";
+        statusText.textContent = `Connected · ${data.quantization}`;
+      } catch (_err) {
+        statusPill.className = "status-pill error";
+        statusText.textContent = "API unreachable";
+      }
+    }
+
+    chatForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      hideError();
+
+      const question = questionEl.value.trim();
+      if (!question) {
+        showError("Invalid question", "Please enter a non-empty question (up to 2000 characters).");
+        return;
+      }
+
+      const maxNewTokens = Number(maxTokensNum.value);
+      if (!Number.isInteger(maxNewTokens) || maxNewTokens < 1 || maxNewTokens > 512) {
+        showError("Invalid max_new_tokens", "Please enter a whole number between 1 and 512.");
+        return;
+      }
+
+      const temperature = Number(tempNum.value);
+      if (Number.isNaN(temperature) || temperature < 0 || temperature > 1.5) {
+        showError("Invalid temperature", "Please enter a number between 0.0 and 1.5.");
+        return;
+      }
+
+      const payload = {
+        question,
+        max_new_tokens: maxNewTokens,
+        temperature,
+      };
+
+      const seedRaw = seedInput.value.trim();
+      if (seedRaw !== "") {
+        const seedVal = Number(seedRaw);
+        if (!Number.isInteger(seedVal)) {
+          showError("Invalid seed", "Seed must be a whole number (or leave it blank).");
+          return;
+        }
+        payload.seed = seedVal;
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+      const startedAt = Date.now();
+      setLoading(true, 0);
+      const timerId = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+        setLoading(true, elapsed);
+      }, 1000);
+
+      try {
+        const resp = await fetch(`${baseUrl}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+
+        let data = null;
+        try {
+          data = await resp.json();
+        } catch (_parseErr) {
+          data = null;
+        }
+
+        if (!resp.ok) {
+          showError(`API Error (HTTP ${resp.status})`, formatApiError(resp.status, data));
+          return;
+        }
+
+        answerQuestion.textContent = `Q: ${question}`;
+        answerText.textContent = data.answer;
+        answerBadges.innerHTML = "";
+        addBadge("latency_ms", `${data.latency_ms} ms (${(data.latency_ms / 1000).toFixed(1)} s)`);
+        addBadge("max_new_tokens", String(maxNewTokens));
+        addBadge("temperature", String(temperature));
+        if (payload.seed !== undefined) {
+          addBadge("seed", String(payload.seed));
+        }
+        answerCard.style.display = "block";
+      } catch (err) {
+        if (err.name === "AbortError") {
+          showError(
+            "Request timed out",
+            "The API took longer than 3 minutes to reply. Try a smaller max_new_tokens value."
+          );
+        } else {
+          showError(
+            "Cannot reach the API",
+            `Failed to connect to ${baseUrl}. Make sure GitHub Codespaces is running, uvicorn is started, and port 8000 is set to Public.`
+          );
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        clearInterval(timerId);
+        setLoading(false);
+      }
+    });
+
+    checkHealth();
+  </script>
+</body>
+</html>
