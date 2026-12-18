@@ -1,0 +1,18 @@
+# Python and Jupyter
+/.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Hugging Face cache and generated model artifacts
+/.cache/
+/finetune/checkpoints/
+/finetune/adapters/
+/finetune/gguf/
+*.safetensors
+*.gguf
