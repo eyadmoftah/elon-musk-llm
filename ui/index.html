@@ -19,36 +19,95 @@
   <title>Talk Like Elon</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --panel: #131823;
-      --panel-alt: #1a2130;
-      --border: #263044;
-      --text: #e8edf5;
-      --muted: #94a3b8;
+      --bg: #04060c;
+      --panel: rgba(11, 16, 29, 0.74);
+      --panel-alt: rgba(19, 27, 46, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text: #eef3fb;
+      --muted: #93a4bd;
       --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
+      --accent-hover: #7dd3fc;
+      --mars: #e8724a;
       --ok: #22c55e;
-      --err-bg: #2a1216;
-      --err-border: #7f1d1d;
+      --err-bg: rgba(58, 16, 22, 0.78);
+      --err-border: rgba(248, 113, 113, 0.45);
       --err-text: #fecaca;
-      --radius: 12px;
+      --radius: 16px;
     }
 
     * {
       box-sizing: border-box;
     }
 
+    html,
     body {
       margin: 0;
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #162038 0%, var(--bg) 55%);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 2rem 1rem 3rem;
+      min-height: 100%;
     }
 
+    body {
+      position: relative;
+      overflow-x: hidden;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background:
+        radial-gradient(circle at 86% 12%, rgba(232, 114, 74, 0.18) 0%, rgba(120, 42, 22, 0.06) 24%, transparent 50%),
+        radial-gradient(circle at 10% 92%, rgba(56, 189, 248, 0.16) 0%, rgba(29, 78, 216, 0.06) 26%, transparent 50%),
+        radial-gradient(ellipse at 50% 0%, #0d1630 0%, #070b16 48%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 2.5rem 1.25rem 3.5rem;
+    }
+
+    /* Ambient space background */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .space-scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.92;
+    }
+
+    .starlink-dot {
+      animation: starlinkPulse 4.5s ease-in-out infinite;
+    }
+
+    .starlink-dot:nth-child(2) { animation-delay: 0.35s; }
+    .starlink-dot:nth-child(3) { animation-delay: 0.7s; }
+    .starlink-dot:nth-child(4) { animation-delay: 1.05s; }
+    .starlink-dot:nth-child(5) { animation-delay: 1.4s; }
+
+    @keyframes starlinkPulse {
+      0%, 100% { opacity: 0.28; }
+      50% { opacity: 0.92; }
+    }
+
+    .mars-float {
+      animation: subtleFloat 16s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes subtleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Foreground layout */
     .container {
+      position: relative;
+      z-index: 1;
       max-width: 760px;
       margin: 0 auto;
     }
@@ -59,32 +118,59 @@
       align-items: flex-start;
       gap: 1rem;
       flex-wrap: wrap;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--mars);
+      margin-bottom: 0.4rem;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 18px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--mars));
     }
 
     h1 {
       margin: 0;
-      font-size: 1.85rem;
-      letter-spacing: -0.02em;
+      font-size: 2.15rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      background: linear-gradient(110deg, #ffffff 10%, #bae6fd 60%, #f8b49b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     .subtitle {
-      margin: 0.25rem 0 0;
+      margin: 0.35rem 0 0;
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.93rem;
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.4rem 0.75rem;
+      padding: 0.45rem 0.85rem;
       border-radius: 999px;
       background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
       white-space: nowrap;
+      margin-top: 0.3rem;
     }
 
     .status-dot {
@@ -96,50 +182,69 @@
 
     .status-pill.ok .status-dot {
       background: var(--ok);
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.75);
+      animation: statusPulse 2.4s ease-in-out infinite;
     }
 
     .status-pill.ok {
       color: var(--text);
+      border-color: rgba(34, 197, 94, 0.28);
     }
 
     .status-pill.error .status-dot {
       background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.65);
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.18); opacity: 0.75; }
     }
 
     .card {
       background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.25rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      padding: 1.4rem;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
     label {
       display: block;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      margin-bottom: 0.4rem;
+      letter-spacing: 0.02em;
+      color: #dbe4f3;
+      margin-bottom: 0.45rem;
     }
 
     textarea {
       width: 100%;
-      min-height: 110px;
+      min-height: 112px;
       resize: vertical;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--panel-alt);
       color: var(--text);
-      padding: 0.8rem 0.9rem;
+      padding: 0.88rem 1rem;
       font: inherit;
       font-size: 0.98rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea::placeholder {
+      color: #6b7d99;
     }
 
     textarea:focus,
     input[type="number"]:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-      border-color: transparent;
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
     }
 
     .meta-row {
@@ -147,13 +252,14 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
-      margin-top: 0.4rem;
+      margin-top: 0.65rem;
       flex-wrap: wrap;
     }
 
     .char-count {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .suggestions {
@@ -164,25 +270,28 @@
 
     .chip {
       border: 1px solid var(--border);
-      background: transparent;
+      background: rgba(255, 255, 255, 0.025);
       color: var(--muted);
       border-radius: 999px;
-      padding: 0.25rem 0.65rem;
+      padding: 0.28rem 0.72rem;
       font-size: 0.78rem;
       cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
     }
 
     .chip:hover {
       color: var(--text);
-      border-color: var(--accent);
+      border-color: var(--border-strong);
+      background: rgba(56, 189, 248, 0.09);
+      transform: translateY(-1px);
     }
 
     .controls {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 1rem;
-      margin-top: 1.15rem;
-      padding-top: 1rem;
+      gap: 1.15rem;
+      margin-top: 1.25rem;
+      padding-top: 1.1rem;
       border-top: 1px solid var(--border);
     }
 
@@ -195,33 +304,38 @@
 
     .control-header label {
       margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #c8d6ea;
     }
 
     input[type="range"] {
       width: 100%;
       accent-color: var(--accent);
+      cursor: pointer;
     }
 
     input[type="number"] {
-      width: 76px;
+      width: 74px;
       padding: 0.25rem 0.45rem;
-      border-radius: 6px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--panel-alt);
       color: var(--text);
       font: inherit;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
       text-align: right;
     }
 
     .seed-input {
       width: 100% !important;
       text-align: left !important;
-      padding: 0.4rem 0.6rem !important;
+      padding: 0.42rem 0.65rem !important;
     }
 
     .hint {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--muted);
       margin-top: 0.25rem;
     }
@@ -231,104 +345,165 @@
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      margin-top: 1.2rem;
+      margin-top: 1.3rem;
       flex-wrap: wrap;
     }
 
     .shortcut {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.66rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: rgba(148, 163, 184, 0.4);
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       gap: 0.55rem;
-      background: var(--accent);
-      color: #06131f;
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 65%, #0284c7 100%);
+      color: #031320;
       border: none;
       border-radius: 10px;
-      padding: 0.68rem 1.35rem;
-      font-size: 0.95rem;
+      padding: 0.7rem 1.4rem;
+      font-size: 0.94rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s ease;
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s ease;
     }
 
     .btn:hover:not(:disabled) {
-      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 26px rgba(56, 189, 248, 0.4);
+      filter: brightness(1.06);
     }
 
     .btn:disabled {
-      opacity: 0.65;
+      opacity: 0.7;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
     .spinner {
       width: 14px;
       height: 14px;
-      border: 2px solid rgba(6, 19, 31, 0.3);
-      border-top-color: #06131f;
+      border: 2px solid rgba(3, 19, 32, 0.28);
+      border-top-color: #031320;
       border-radius: 50%;
       animation: spin 0.75s linear infinite;
     }
 
     @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
+      to { transform: rotate(360deg); }
     }
 
     .error-box {
       display: none;
       margin-top: 1.25rem;
       background: var(--err-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--err-border);
       color: var(--err-text);
       border-radius: var(--radius);
-      padding: 0.95rem 1.1rem;
-      font-size: 0.92rem;
+      padding: 0.95rem 1.15rem;
+      font-size: 0.9rem;
     }
 
     .error-box strong {
       display: block;
-      margin-bottom: 0.2rem;
+      margin-bottom: 0.18rem;
     }
 
     .answer-card {
       display: none;
       margin-top: 1.25rem;
+      border-color: rgba(56, 189, 248, 0.22);
+      animation: fadeUp 0.35s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .answer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--border);
     }
 
     .answer-question {
       font-size: 0.88rem;
       color: var(--muted);
-      margin-bottom: 0.6rem;
-      padding-bottom: 0.6rem;
-      border-bottom: 1px solid var(--border);
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 0.28rem 0.65rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
     }
 
     .answer-text {
       white-space: pre-wrap;
-      font-size: 1rem;
+      font-size: 1.02rem;
+      line-height: 1.65;
       margin: 0;
+      color: #f3f7fc;
     }
 
     .badges {
       display: flex;
       gap: 0.5rem;
       flex-wrap: wrap;
-      margin-top: 1rem;
+      margin-top: 1.1rem;
       padding-top: 0.85rem;
       border-top: 1px solid var(--border);
     }
 
     .badge {
-      background: var(--panel-alt);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 0.25rem 0.7rem;
-      font-size: 0.8rem;
+      padding: 0.25rem 0.72rem;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
       color: var(--muted);
     }
 
@@ -337,24 +512,144 @@
     }
 
     footer {
-      margin-top: 1.5rem;
+      margin-top: 1.6rem;
       text-align: center;
-      font-size: 0.78rem;
-      color: var(--muted);
+      font-size: 0.76rem;
+      color: #7c8ea8;
     }
 
     .endpoint-note {
       margin-top: 0.3rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      opacity: 0.75;
       word-break: break-all;
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 1.5rem 0.85rem 2.5rem; }
+      h1 { font-size: 1.75rem; }
+      .card { padding: 1.1rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .starlink-dot,
+      .mars-float,
+      .status-pill.ok .status-dot,
+      .answer-card,
+      .spinner {
+        animation: none !important;
+      }
+      .rocket-anim {
+        display: none;
+      }
     }
   </style>
 </head>
 <body>
+  <!-- Subtle animated starfield -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <!-- Minimal space & Elon-themed background scene (Earth → Mars trajectory, rocket, Starlink dots) -->
+  <svg class="space-scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="marsGrad" cx="35%" cy="32%" r="70%">
+        <stop offset="0%" stop-color="#f29b73" />
+        <stop offset="45%" stop-color="#c95432" />
+        <stop offset="85%" stop-color="#5d2015" />
+        <stop offset="100%" stop-color="#220b08" />
+      </radialGradient>
+      <radialGradient id="marsGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="55%" stop-color="rgba(232,114,74,0.28)" />
+        <stop offset="100%" stop-color="rgba(232,114,74,0)" />
+      </radialGradient>
+      <radialGradient id="earthGrad" cx="70%" cy="30%" r="72%">
+        <stop offset="0%" stop-color="#60a5fa" />
+        <stop offset="45%" stop-color="#1d4ed8" />
+        <stop offset="85%" stop-color="#0a1f4a" />
+        <stop offset="100%" stop-color="#040b1d" />
+      </radialGradient>
+      <radialGradient id="earthGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="58%" stop-color="rgba(56,189,248,0.24)" />
+        <stop offset="100%" stop-color="rgba(56,189,248,0)" />
+      </radialGradient>
+      <linearGradient id="orbitStroke" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="rgba(56,189,248,0.34)" />
+        <stop offset="50%" stop-color="rgba(226,232,240,0.16)" />
+        <stop offset="100%" stop-color="rgba(232,114,74,0.38)" />
+      </linearGradient>
+      <linearGradient id="plumeGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="rgba(56,189,248,0)" />
+        <stop offset="65%" stop-color="rgba(56,189,248,0.55)" />
+        <stop offset="100%" stop-color="rgba(255,255,255,0.85)" />
+      </linearGradient>
+      <!-- Earth-to-Mars transfer arc -->
+      <path id="transferArc" d="M 110 835 C 320 420, 820 190, 1285 160" />
+    </defs>
+
+    <!-- Distant orbital rings -->
+    <ellipse cx="1275" cy="145" rx="220" ry="62" transform="rotate(-14 1275 145)" fill="none" stroke="rgba(232,114,74,0.11)" stroke-width="1" />
+    <ellipse cx="85" cy="840" rx="250" ry="70" transform="rotate(18 85 840)" fill="none" stroke="rgba(56,189,248,0.10)" stroke-width="1" />
+
+    <!-- Subtle Starlink satellite train (upper-left sky) -->
+    <g>
+      <line x1="120" y1="175" x2="292" y2="112" stroke="rgba(186,230,253,0.12)" stroke-width="0.7" />
+      <circle class="starlink-dot" cx="120" cy="175" r="1.7" fill="#e0f2fe" />
+      <circle class="starlink-dot" cx="163" cy="159" r="1.7" fill="#e0f2fe" />
+      <circle class="starlink-dot" cx="206" cy="143" r="1.7" fill="#e0f2fe" />
+      <circle class="starlink-dot" cx="249" cy="128" r="1.7" fill="#e0f2fe" />
+      <circle class="starlink-dot" cx="292" cy="112" r="1.7" fill="#e0f2fe" />
+    </g>
+
+    <!-- Earth-to-Mars transfer trajectory -->
+    <use href="#transferArc" fill="none" stroke="url(#orbitStroke)" stroke-width="1.4" stroke-dasharray="5 8" />
+
+    <!-- Minimal Mars (top-right) -->
+    <g class="mars-float">
+      <circle cx="1275" cy="145" r="138" fill="url(#marsGlow)" />
+      <circle cx="1275" cy="145" r="88" fill="url(#marsGrad)" opacity="0.88" />
+      <!-- Subtle crater shading -->
+      <circle cx="1248" cy="122" r="14" fill="rgba(68,18,12,0.22)" />
+      <circle cx="1296" cy="166" r="10" fill="rgba(68,18,12,0.20)" />
+      <circle cx="1264" cy="178" r="6" fill="rgba(68,18,12,0.18)" />
+      <circle cx="1275" cy="145" r="88" fill="none" stroke="rgba(255,190,152,0.18)" stroke-width="1.2" />
+    </g>
+
+    <!-- Minimal Earth (bottom-left) -->
+    <g>
+      <circle cx="90" cy="840" r="165" fill="url(#earthGlow)" />
+      <circle cx="90" cy="840" r="110" fill="url(#earthGrad)" opacity="0.72" />
+      <circle cx="90" cy="840" r="110" fill="none" stroke="rgba(125,211,252,0.24)" stroke-width="1.2" />
+    </g>
+
+    <!-- Subtle sleek Starship rocket cruising along the trajectory -->
+    <g class="rocket-anim" opacity="0.72">
+      <g transform="rotate(90)">
+        <!-- Exhaust plume -->
+        <ellipse cx="0" cy="20" rx="2.3" ry="11" fill="url(#plumeGrad)" />
+        <!-- Rocket body -->
+        <path d="M 0 -13 C 3.4 -7.5, 4 -2, 4 7 L 4 10 L -4 10 L -4 7 C -4 -2, -3.4 -7.5, 0 -13 Z" fill="#e2e8f0" />
+        <!-- Forward flaps -->
+        <path d="M -3.6 -4.5 L -6.2 -1.2 L -3.8 -0.2 Z" fill="#94a3b8" />
+        <path d="M 3.6 -4.5 L 6.2 -1.2 L 3.8 -0.2 Z" fill="#94a3b8" />
+        <!-- Aft flaps -->
+        <path d="M -4 4.5 L -7.6 10 L -4 10 Z" fill="#94a3b8" />
+        <path d="M 4 4.5 L 7.6 10 L 4 10 Z" fill="#94a3b8" />
+        <!-- Heat shield line -->
+        <rect x="-1.1" y="-10" width="2.2" height="19" rx="1" fill="rgba(15,23,42,0.45)" />
+      </g>
+      <animateMotion dur="42s" repeatCount="indefinite" rotate="auto" begin="-14s">
+        <mpath href="#transferArc" />
+      </animateMotion>
+    </g>
+  </svg>
+
   <div class="container">
     <header>
       <div>
+        <div class="eyebrow">Earth &rarr; Mars &middot; Qwen3-4B Q4_K_M</div>
         <h1>Talk Like Elon</h1>
-        <p class="subtitle">Ask a question to the fine-tuned Qwen3-4B (Q4_K_M GGUF) model running on Codespaces CPU.</p>
+        <p class="subtitle">Ask anything to a fine-tuned small LLM running on GitHub Codespaces CPU.</p>
       </div>
       <div id="statusPill" class="status-pill">
         <span class="status-dot"></span>
@@ -367,15 +662,16 @@
       <textarea
         id="question"
         maxlength="2000"
-        placeholder="What do you think about Mars?"
+        placeholder="What do you think about making humanity a multiplanetary species?"
         required
       ></textarea>
 
       <div class="meta-row">
         <div class="suggestions">
-          <button type="button" class="chip" data-q="What do you think about Mars?">Mars</button>
-          <button type="button" class="chip" data-q="Why is it hard to make rockets cheap and reusable?">Rockets</button>
-          <button type="button" class="chip" data-q="What is one thing a small team can do better than a large company?">Small teams</button>
+          <button type="button" class="chip" data-q="What do you think about making humanity a multiplanetary species, and why is Mars the best option?">Mars</button>
+          <button type="button" class="chip" data-q="Why is it so difficult to make rockets cheap enough to fly every day?">Rockets</button>
+          <button type="button" class="chip" data-q="How would you explain why a battery factory is hard to scale to a high school student?">Batteries</button>
+          <button type="button" class="chip" data-q="What is one thing a small team can do better than a large company, and why?">Small teams</button>
         </div>
         <span id="charCount" class="char-count">0 / 2000</span>
       </div>
@@ -409,8 +705,11 @@
       </div>
 
       <div class="actions">
-        <span class="shortcut">Each question is answered independently (no chat history). Press Ctrl+Enter to send.</span>
-        <button id="submitBtn" class="btn" type="submit">Ask Elon</button>
+        <span class="shortcut">No chat history — each question stands alone. Ctrl+Enter to send.</span>
+        <div class="btn-group">
+          <button id="clearBtn" class="btn-ghost" type="button">Clear</button>
+          <button id="submitBtn" class="btn" type="submit">Ask Elon</button>
+        </div>
       </div>
     </form>
 
@@ -420,7 +719,10 @@
     </div>
 
     <section id="answerCard" class="card answer-card" aria-live="polite">
-      <div id="answerQuestion" class="answer-question"></div>
+      <div class="answer-header">
+        <div id="answerQuestion" class="answer-question"></div>
+        <button id="copyBtn" class="copy-btn" type="button">Copy</button>
+      </div>
       <p id="answerText" class="answer-text"></p>
       <div id="answerBadges" class="badges"></div>
     </section>
@@ -439,6 +741,98 @@
 
     const baseUrl = API_URL.replace(/\/+$/, "");
 
+    // Subtle twinkling starfield canvas
+    (function initStarfield() {
+      const canvas = document.getElementById("starfield");
+      const ctx = canvas.getContext("2d");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let stars = [];
+      let shootingStar = null;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        canvas.style.width = `${window.innerWidth}px`;
+        canvas.style.height = `${window.innerHeight}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.min(130, Math.floor((window.innerWidth * window.innerHeight) / 11000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: Math.random() * 1.35 + 0.35,
+          base: Math.random() * 0.55 + 0.25,
+          speed: Math.random() * 0.015 + 0.004,
+          phase: Math.random() * Math.PI * 2,
+          tint: Math.random() > 0.85 ? "186,230,253" : Math.random() > 0.92 ? "254,215,170" : "241,245,249",
+        }));
+      }
+
+      function spawnShootingStar() {
+        shootingStar = {
+          x: Math.random() * window.innerWidth * 0.75,
+          y: Math.random() * window.innerHeight * 0.35,
+          vx: 8 + Math.random() * 4,
+          vy: 3.5 + Math.random() * 2,
+          life: 1,
+        };
+      }
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        frame += 1;
+
+        for (const s of stars) {
+          const alpha = reducedMotion
+            ? s.base
+            : s.base + Math.sin(frame * s.speed + s.phase) * 0.22;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${s.tint},${Math.max(0.08, Math.min(0.95, alpha))})`;
+          ctx.fill();
+        }
+
+        if (!reducedMotion) {
+          if (!shootingStar && Math.random() < 0.0012) {
+            spawnShootingStar();
+          }
+          if (shootingStar) {
+            const grad = ctx.createLinearGradient(
+              shootingStar.x,
+              shootingStar.y,
+              shootingStar.x - shootingStar.vx * 11,
+              shootingStar.y - shootingStar.vy * 11
+            );
+            grad.addColorStop(0, `rgba(224,242,254,${shootingStar.life * 0.75})`);
+            grad.addColorStop(1, "rgba(224,242,254,0)");
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(shootingStar.x, shootingStar.y);
+            ctx.lineTo(shootingStar.x - shootingStar.vx * 11, shootingStar.y - shootingStar.vy * 11);
+            ctx.stroke();
+
+            shootingStar.x += shootingStar.vx;
+            shootingStar.y += shootingStar.vy;
+            shootingStar.life -= 0.02;
+            if (shootingStar.life <= 0) {
+              shootingStar = null;
+            }
+          }
+          requestAnimationFrame(draw);
+        }
+      }
+
+      window.addEventListener("resize", () => {
+        resize();
+        if (reducedMotion) draw();
+      });
+      resize();
+      draw();
+    })();
+
     const statusPill = document.getElementById("statusPill");
     const statusText = document.getElementById("statusText");
     const chatForm = document.getElementById("chatForm");
@@ -449,6 +843,7 @@
     const tempRange = document.getElementById("tempRange");
     const tempNum = document.getElementById("tempNum");
     const seedInput = document.getElementById("seedInput");
+    const clearBtn = document.getElementById("clearBtn");
     const submitBtn = document.getElementById("submitBtn");
     const errorBox = document.getElementById("errorBox");
     const errorTitle = document.getElementById("errorTitle");
@@ -457,6 +852,7 @@
     const answerQuestion = document.getElementById("answerQuestion");
     const answerText = document.getElementById("answerText");
     const answerBadges = document.getElementById("answerBadges");
+    const copyBtn = document.getElementById("copyBtn");
     const endpointNote = document.getElementById("endpointNote");
 
     endpointNote.textContent = `API: ${baseUrl}`;
@@ -491,6 +887,31 @@
       });
     });
 
+    clearBtn.addEventListener("click", () => {
+      questionEl.value = "";
+      updateCharCount();
+      hideError();
+      answerCard.style.display = "none";
+      questionEl.focus();
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const text = answerText.textContent;
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "Copied";
+        setTimeout(() => {
+          copyBtn.textContent = "Copy";
+        }, 1600);
+      } catch (_err) {
+        copyBtn.textContent = "Copy failed";
+        setTimeout(() => {
+          copyBtn.textContent = "Copy";
+        }, 1600);
+      }
+    });
+
     questionEl.addEventListener("keydown", (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
         event.preventDefault();
@@ -511,7 +932,7 @@
     function setLoading(isLoading, elapsedSec = 0) {
       submitBtn.disabled = isLoading;
       if (isLoading) {
-        submitBtn.innerHTML = `<span class="spinner"></span><span>Generating… ${elapsedSec}s</span>`;
+        submitBtn.innerHTML = `<span class="spinner"></span><span>Transmitting… ${elapsedSec}s</span>`;
       } else {
         submitBtn.textContent = "Ask Elon";
       }
@@ -633,6 +1054,9 @@
           addBadge("seed", String(payload.seed));
         }
         answerCard.style.display = "block";
+        answerCard.style.animation = "none";
+        void answerCard.offsetWidth;
+        answerCard.style.animation = "";
       } catch (err) {
         if (err.name === "AbortError") {
           showError(
